@@ -176,16 +176,23 @@ curl $M/v1/programs
 {"programs": [
   {"name": "audio", "group": "playlist", "description": "mirror, waterfall, scope, pulse, meter, spectrum"},
   {"name": "showcase", "group": "playlist", "description": "A guided tour of everything Marquee can do"},
-  {"name": "board", "group": "panel", "description": "Scrolling message board (messages.txt)"},
-  {"name": "fire", "group": "scene", "description": "Flames rising from the bottom of the panel"},
+  {"name": "voyager", "group": "space", "description": "Voyager 1 and 2 now: ..."},
   {"name": "spectrum", "group": "audio", "description": "Classic bars with falling peak dots"},
+  {"name": "fire", "group": "scene", "description": "Flames rising from the bottom of the panel"},
+  {"name": "board", "group": "panel", "description": "Scrolling message board (messages.txt)"},
   {"name": "media:party.gif", "group": "media", "description": "party.gif"}
-]}
+],
+ "groups": [{"key": "playlist", "title": "Playlists"}, {"key": "clocks", "title": "Clocks"}, ...]}
 ```
 
-Groups are `playlist` (built-in, custom and `showcase`), `panel` (`board`, `draw`, `news`, `hud`),
-`clocks` (`bigclock`, `worldclock`, `wordclock`, `flipclock`, `nixieclock`, `dialclock` and `swarmclock`), `news` (news and info screens), `claude` (the Claude Code screens), `diary` (`claudediary`, `diary`, `commonplace`, `naturediary` and `newsdiary`, the handwritten pages), `scene`, `audio`, `camera` and
-`media`.
+Programs come sorted by section, in the order of `groups` (the order the menu bar and the remote
+show them), then by name. The sections are `playlist` (built-in, custom and `showcase`), `clocks`,
+`time` (calendar, countdown, progress, pomodoro), `weather` (weather, rain, air, aurora, sun,
+moon, daynight), `space` (`iss`, `launches`, `orrery`, `voyager`, `voyagertour`), `news`
+(headlines, on this day, the ticker), `newsreel` (one per preset source), `live` (flights,
+trains, quakes, markets, fx, grid, status, netwatch, widgets, dashboard), `claude`, `diary`,
+`music` (`nowplaying`, `karaoke`), `audio`, `camera`, `scene` (the ambient scenes), `panel`
+(`board`, `draw`, `hud`) and `media`.
 
 ### GET /v1/fonts
 
@@ -209,7 +216,7 @@ curl $M/v1/fonts
 
 | Field | Type | |
 |---|---|---|
-| `program` | string, required | A name from `/v1/programs`: a playlist, `showcase`, `board`, `draw`, `news`, `hud`, a scene, an audio visualiser, `nowplaying`, `karaoke`, `dashboard`, `interference`, `bigclock`, `worldclock`, `flipclock`, `nixieclock`, `dialclock`, `swarmclock`, `headlines`, `newsreel`, `newsreel:NAME`, `flights`, `quakes`, `onthisday`, `moon`, `countdown`, `wordclock`, `calendar`, `markets`, `air`, `trains`, `sun`, `grid`, `aurora`, `warroom`, `claude`, `claudehive`, `claudecity`, `claudeflow`, `claudeclock`, `claudeorbit`, `claudeburst`, `claudemeter`, `claudelimits`, `claudediary`, `diary`, `commonplace`, `naturediary`, `newsdiary`, `progress`, `pomodoro`, `netwatch`, `daynight`, `orrery`, `iss`, `launches`, `rain`, `status`, `fx`, `weather`, `ascii` or `media:FILE` |
+| `program` | string, required | A name from `/v1/programs`: a playlist, `showcase`, `board`, `draw`, `news`, `hud`, a scene, an audio visualiser, `nowplaying`, `karaoke`, `dashboard`, `interference`, `bigclock`, `worldclock`, `flipclock`, `nixieclock`, `dialclock`, `swarmclock`, `headlines`, `newsreel`, `newsreel:NAME`, `flights`, `quakes`, `onthisday`, `moon`, `countdown`, `wordclock`, `calendar`, `markets`, `air`, `trains`, `sun`, `grid`, `aurora`, `warroom`, `claude`, `claudehive`, `claudecity`, `claudeflow`, `claudeclock`, `claudeorbit`, `claudeburst`, `claudemeter`, `claudelimits`, `claudediary`, `diary`, `commonplace`, `naturediary`, `newsdiary`, `progress`, `pomodoro`, `netwatch`, `daynight`, `orrery`, `voyager`, `voyagertour`, `iss`, `launches`, `rain`, `status`, `fx`, `weather`, `ascii` or `media:FILE` |
 
 ```bash
 curl -X POST $M/v1/play -H 'Content-Type: application/json' -d '{"program":"matrix"}'
@@ -577,7 +584,7 @@ Creates or replaces a custom playlist, saved in `playlists.json`.
 
 | Field | Type | |
 |---|---|---|
-| `items` | array of strings, required | 1–100 program names: scenes, audio visualisers, `board`, `news`, `nowplaying`, `karaoke`, `dashboard`, `interference`, `bigclock`, `worldclock`, `flipclock`, `nixieclock`, `dialclock`, `swarmclock`, `headlines`, `newsreel`, `newsreel:NAME`, `flights`, `quakes`, `onthisday`, `moon`, `countdown`, `wordclock`, `calendar`, `markets`, `air`, `trains`, `sun`, `grid`, `aurora`, `warroom`, `claude`, `claudehive`, `claudecity`, `claudeflow`, `claudeclock`, `claudeorbit`, `claudeburst`, `claudemeter`, `claudelimits`, `claudediary`, `diary`, `commonplace`, `naturediary`, `newsdiary`, `progress`, `pomodoro`, `netwatch`, `daynight`, `orrery`, `iss`, `launches`, `rain`, `status`, `fx`, `weather`, `ascii`, `hud`, `media:FILE` |
+| `items` | array of strings, required | 1–100 program names: scenes, audio visualisers, `board`, `news`, `nowplaying`, `karaoke`, `dashboard`, `interference`, `bigclock`, `worldclock`, `flipclock`, `nixieclock`, `dialclock`, `swarmclock`, `headlines`, `newsreel`, `newsreel:NAME`, `flights`, `quakes`, `onthisday`, `moon`, `countdown`, `wordclock`, `calendar`, `markets`, `air`, `trains`, `sun`, `grid`, `aurora`, `warroom`, `claude`, `claudehive`, `claudecity`, `claudeflow`, `claudeclock`, `claudeorbit`, `claudeburst`, `claudemeter`, `claudelimits`, `claudediary`, `diary`, `commonplace`, `naturediary`, `newsdiary`, `progress`, `pomodoro`, `netwatch`, `daynight`, `orrery`, `voyager`, `voyagertour`, `iss`, `launches`, `rain`, `status`, `fx`, `weather`, `ascii`, `hud`, `media:FILE` |
 | `seconds` | number | Seconds per item, 0–3600; 0 or missing uses the default (20) |
 
 `board` and `news` items run for one full scroll rather than `seconds`. Names are lowercase

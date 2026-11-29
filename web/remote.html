@@ -203,21 +203,23 @@ async function api(method, path, body, isForm = false) {
   return data;
 }
 
-const GROUP_TITLES = { playlist: "Playlists", panel: "Panels", clocks: "Clocks", news: "News & info", claude: "Claude", diary: "Diary", scene: "Scenes", audio: "Audio", camera: "Camera", media: "Media" };
+
 let state = null;
 function renderPrograms() {
   const box = $("programs");
   box.textContent = "";
-  for (const group of ["playlist", "panel", "clocks", "news", "claude", "diary", "scene", "audio", "camera", "media"]) {
-    const items = state.programs.filter((p) => p.group === group);
+  const known = new Set(state.groups.map((g) => g.key));
+  const groups = [...state.groups, ...[...new Set(state.programs.map((p) => p.group))].filter((k) => !known.has(k)).map((k) => ({ key: k, title: k }))];
+  for (const { key, title } of groups) {
+    const items = state.programs.filter((p) => p.group === key);
     if (!items.length) continue;
     const g = document.createElement("div");
     g.className = "group caps";
-    g.textContent = GROUP_TITLES[group];
+    g.textContent = title;
     box.append(g);
     for (const p of items) {
       const btn = document.createElement("button");
-      btn.textContent = p.name.replace("media:", "");
+      btn.textContent = p.name.replace(/^(media|newsreel):/, "");
       btn.title = p.description || p.name;
       btn.setAttribute("aria-pressed", String(state.program === p.name));
       btn.onclick = async () => {
@@ -234,6 +236,7 @@ async function refresh() {
     const [st, pr] = await Promise.all([api("GET", "/v1/state"), api("GET", "/v1/programs")]);
     state = st;
     state.programs = pr.programs;
+    state.groups = pr.groups || [];
     $("live").className = st.paused || st.panel !== "connected" ? "" : "on";
     const panelNote = st.panel === "connected" ? "" : ` · panel ${st.panel}`;
     $("status").lastChild.textContent = st.error && st.panel !== "connected"

@@ -324,7 +324,7 @@ func (s *Server) compatState(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) programs(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"programs": s.E.Programs()})
+	writeJSON(w, 200, map[string]any{"programs": s.E.Programs(), "groups": engine.Groups})
 }
 
 func (s *Server) play(w http.ResponseWriter, r *http.Request) {

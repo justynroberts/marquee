@@ -48,7 +48,7 @@ func (s *Server) openapi(w http.ResponseWriter, r *http.Request) {
 		"paths": map[string]any{
 			"/v1":              map[string]any{"get": op("Server, version and panel information", nil)},
 			"/v1/state":        map[string]any{"get": op("Current program, overlay, brightness, fps, panel status", nil)},
-			"/v1/programs":     map[string]any{"get": op("Everything /v1/play accepts: playlists, panels, scenes, audio visualisers, media", nil)},
+			"/v1/programs":     map[string]any{"get": op("Everything /v1/play accepts, sorted by menu section then name: {programs: [{name, group, description}], groups: [{key, title}]} with groups in menu order", nil)},
 			"/v1/play":         map[string]any{"post": op("Switch program", jsonBody(obj(map[string]any{"program": map[string]any{"type": "string", "examples": []string{"show", "matrix", "board", "dashboard", "audio", "media:party.gif"}}}, "program")))},
 			"/v1/flash":        map[string]any{"post": op("Show an alert over whatever is playing, then return to it", jsonBody(obj(map[string]any{"text": str, "seconds": num, "colour": map[string]any{"type": "string", "description": "palette name or #rrggbb"}}, "text")))},
 			"/v1/timer":        map[string]any{"post": op("Start a countdown overlay", jsonBody(obj(map[string]any{"minutes": num, "seconds": num, "label": str})))},

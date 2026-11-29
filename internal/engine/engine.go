@@ -263,6 +263,8 @@ func (e *Engine) Programs() []ProgramInfo {
 		ProgramInfo{Name: "pomodoro", Group: "scene", Description: "A focus (pomodoro) timer: work and break sessions with a countdown (lengths in focus.txt)"},
 		ProgramInfo{Name: "daynight", Group: "scene", Description: "The world in day and night: the terminator and twilight on a map, with your place and the world-clock cities"},
 		ProgramInfo{Name: "orrery", Group: "scene", Description: "The solar system now, seen from above: where each planet is, how far from Earth, and which are in the evening sky"},
+		ProgramInfo{Name: "voyager", Group: "space", Description: "Voyager 1 and 2 now: how far from the Sun and from us, how long their signal takes, and both on a road out past the planets into interstellar space"},
+		ProgramInfo{Name: "voyagertour", Group: "space", Description: "The grand tour replayed from 1977 to today: both Voyagers leaving Earth, swinging round the giant planets and out past the heliopause, every encounter captioned"},
 		ProgramInfo{Name: "netwatch", Group: "scene", Description: "Internet health: latency and loss to your router, Cloudflare and Google DNS, and DNS lookup time"},
 		ProgramInfo{Name: "sun", Group: "scene", Description: "Today's daylight where you are: the sun's path, dawn, sunrise, sunset, dusk and how the day is changing"},
 		ProgramInfo{Name: "moon", Group: "scene", Description: "Tonight's moon: its phase drawn large, the next full and new moons, the coming 30 nights"},
@@ -293,7 +295,85 @@ func (e *Engine) Programs() []ProgramInfo {
 	for _, m := range e.Media() {
 		out = append(out, ProgramInfo{Name: "media:" + m, Group: "media", Description: m})
 	}
+	return arrange(out)
+}
+
+// Groups are the menu sections, in the order the menu bar and the remote show them.
+var Groups = []GroupInfo{
+	{"playlist", "Playlists"},
+	{"clocks", "Clocks"},
+	{"time", "Time & planning"},
+	{"weather", "Weather & sky"},
+	{"space", "Space"},
+	{"news", "News"},
+	{"newsreel", "Newsreels"},
+	{"live", "Live data"},
+	{"claude", "Claude"},
+	{"diary", "Diary"},
+	{"music", "Music"},
+	{"audio", "Audio visualisers"},
+	{"camera", "Camera"},
+	{"scene", "Ambient"},
+	{"panel", "Panel tools"},
+	{"media", "Media"},
+}
+
+// regroup files programs into sections finer than the ones they register with.
+var regroup = map[string]string{
+	"clock":    "clocks",
+	"calendar": "time", "countdown": "time", "progress": "time", "pomodoro": "time",
+	"weather": "weather", "rain": "weather", "air": "weather", "aurora": "weather", "sun": "weather", "moon": "weather", "daynight": "weather",
+	"iss": "space", "launches": "space", "orrery": "space",
+	"flights": "live", "trains": "live", "quakes": "live", "markets": "live", "fx": "live", "grid": "live", "status": "live",
+	"netwatch": "live", "widgets": "live", "dashboard": "live",
+	"nowplaying": "music", "karaoke": "music",
+}
+
+// arrange regroups, drops scenes shadowed by a program of the same name (only the first plays),
+// and sorts by section then name.
+func arrange(in []ProgramInfo) []ProgramInfo {
+	order := map[string]int{}
+	for i, g := range Groups {
+		order[g.Key] = i
+	}
+	rank := func(g string) int {
+		if i, ok := order[g]; ok {
+			return i
+		}
+		return len(Groups) // anything unlisted goes last
+	}
+	seen := map[string]bool{}
+	var out []ProgramInfo
+	for _, p := range in {
+		if seen[p.Name] {
+			continue
+		}
+		seen[p.Name] = true
+		if g, ok := regroup[p.Name]; ok {
+			p.Group = g
+		}
+		if strings.HasPrefix(p.Name, "newsreel:") {
+			p.Group = "newsreel"
+		}
+		out = append(out, p)
+	}
+	sort.SliceStable(out, func(a, b int) bool {
+		ga, gb := rank(out[a].Group), rank(out[b].Group)
+		if ga != gb {
+			return ga < gb
+		}
+		if out[a].Group == "playlist" {
+			return false // keep built-ins, then custom, then the showcase
+		}
+		return out[a].Name < out[b].Name
+	})
 	return out
+}
+
+// GroupInfo is one menu section.
+type GroupInfo struct {
+	Key   string `json:"key"`
+	Title string `json:"title"`
 }
 
 // ProgramInfo describes one playable program.
@@ -400,6 +480,10 @@ func (e *Engine) makeScene(name string, seconds float64) (Program, error) {
 	case "daynight":
 		zpath := filepath.Join(e.paths.Dir, "world-clock.txt")
 		return &fullRes{name: name, v: dashboard.NewDayNight(e.weatherPlace, func() []dashboard.Zone { return dashboard.LoadZones(zpath) }), seconds: seconds}, nil
+	case "voyager":
+		return &fullRes{name: name, v: dashboard.NewVoyager(), seconds: seconds}, nil
+	case "voyagertour":
+		return &fullRes{name: name, v: dashboard.NewVoyagerTour(), seconds: seconds}, nil
 	case "orrery":
 		return &fullRes{name: name, v: dashboard.NewOrrery(), seconds: seconds}, nil
 	case "netwatch":

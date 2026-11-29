@@ -84,6 +84,8 @@ brightness and other display settings across restarts. `GET /v1/programs` lists 
 | `netwatch` | Internet health, measured every two seconds: connect time and loss to your router, Cloudflare (1.1.1.1) and Google (8.8.8.8), and DNS lookup time, with five minutes of history and ONLINE, SLOW or DOWN large |
 | `daynight` | The world in day and night: the terminator and twilight bands on a map, where the sun and moon are overhead, your place, and the world-clock cities with their local times |
 | `orrery` | The solar system now from above (distances compressed so all eight planets fit), each planet's distance from Earth in AU and light-minutes, and which are in the evening or morning sky |
+| `voyager` | Voyager 1 and 2 now, from JPL's ephemeris: distance from the Sun counting up by the second, speed, how long a signal from Earth takes (Voyager 1 is now more than a light-day away), and both on a logarithmic road out past the planets, the heliosheath and into interstellar space, with the year of each encounter. A fact about the mission changes every ten seconds |
+| `voyagertour` | The grand tour replayed in about a minute, seen from above the Sun: both probes leaving Earth in 1977, swinging round Jupiter, Saturn, Uranus and Neptune and heading out past the heliopause, slowing at each encounter with a caption, then holding on today |
 | `moon` | Tonight's moon drawn to its phase, illumination and age, the next full and new moons, and the next 30 nights |
 | `wordclock` | The time to the nearest five minutes spelled out in a grid of letters, with dots for the minutes in between |
 | `calendar` | This month with ISO week numbers, today in ink and bank holidays boxed; next month small and the next three bank holidays |
@@ -410,7 +412,8 @@ for each reply; they are not your plan's usage limits, which Claude Code does no
 
 `iss` reads [wheretheiss.at](https://wheretheiss.at) every few seconds and `launches` reads
 [Launch Library 2](https://thespacedevs.com) every half hour. `rain` uses Open-Meteo for the
-weather place. `progress`, `daynight`, `orrery` and `netwatch` are worked out on the Mac
+weather place. `progress`, `daynight`, `orrery`, `voyager`, `voyagertour` and `netwatch` are worked out on the Mac
+(the Voyagers from JPL Horizons vectors built in, so they need no network)
 (`netwatch` sends only TCP connection attempts, a ping to your router and DNS lookups).
 
 `calendar` marks bank holidays in England and Wales from gov.uk. Put `scotland`,

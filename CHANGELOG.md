@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Two Voyager screens in a new **Space** section: `voyager` (both probes now: distance counting
+  up, speed, signal time, a logarithmic road past the planets and the heliopause, and rotating
+  facts) and `voyagertour` (the grand tour replayed from 1977, slowing at each encounter),
+  from JPL Horizons positions built in.
+- The Play menu and the remote are regrouped into finer sections (Time & planning, Weather &
+  sky, Space, News with Newsreels inside, Live data, Music, Ambient, Panel tools) and sorted
+  alphabetically within each. `/v1/programs` returns `groups` in menu order. The `rain`
+  light-streams scene no longer shows twice beside the rain forecast, which shadows it.
 - A **Clocks** section with four new full-resolution clocks: `flipclock` (split-flap), `nixieclock`
   (nixie tubes), `dialclock` (a radio tuning dial) and `swarmclock` (particles); `bigclock`,
   `worldclock` and `wordclock` move into it.

@@ -64,8 +64,15 @@ func trayReady(a *App, listenErr error) {
 
 	play := systray.AddMenuItem("Play", "")
 	groups := map[string]*systray.MenuItem{}
-	for _, g := range []struct{ key, title string }{{"playlist", "Playlists"}, {"panel", "Panels"}, {"clocks", "Clocks"}, {"news", "News & info"}, {"claude", "Claude"}, {"diary", "Diary"}, {"scene", "Scenes"}, {"audio", "Audio"}, {"camera", "Camera"}} {
-		groups[g.key] = play.AddSubMenuItem(g.title, "")
+	for _, g := range engine.Groups {
+		switch g.Key {
+		case "media":
+			continue // too many and too personal for a menu; the remote lists them
+		case "newsreel":
+			groups[g.Key] = groups["news"].AddSubMenuItem(g.Title, "") // inside News
+		default:
+			groups[g.Key] = play.AddSubMenuItem(g.Title, "")
+		}
 	}
 	type progItem struct {
 		name string
@@ -77,7 +84,7 @@ func trayReady(a *App, listenErr error) {
 		if !ok {
 			continue
 		}
-		it := parent.AddSubMenuItemCheckbox(p.Name, p.Description, false)
+		it := parent.AddSubMenuItemCheckbox(strings.TrimPrefix(p.Name, "newsreel:"), p.Description, false)
 		progs = append(progs, progItem{p.Name, it})
 		go func(name string, it *systray.MenuItem) {
 			for range it.ClickedCh {

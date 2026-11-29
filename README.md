@@ -22,8 +22,8 @@ software, and no panel needed to try it.
    opens at the top of the screen. Everything renders without hardware, so you can try every
    program before the panel arrives.
 4. **Take the tour.** Menu → **Play → Playlists → showcase** walks through every feature with a
-   title card before each part. Or pick something from **News & info**, **Claude**, **Diary** or
-   **Scenes**.
+   title card before each part. Or pick something from **Clocks**, **Space**, **Claude**, **Diary**
+   or **Ambient**.
 5. **Open the remote.** Menu → **Open Remote** (<http://127.0.0.1:7781>) plays programs, flashes
    alerts, edits the message board, starts timers, lets you draw and shows a live preview.
 6. **Make it yours.** Menu → **Settings…** sets your location, cities, feeds, coins, dates and
@@ -73,8 +73,9 @@ Marquee checks GitHub Releases once a day. When a newer version is out, the menu
 
 ## Everyday use
 
-- **Menu bar → Play** lists everything that can play, grouped into Playlists, Panels, News & info,
-  Claude, Diary, Scenes, Audio and Camera.
+- **Menu bar → Play** lists everything that can play in alphabetical order, in sections:
+  Playlists, Clocks, Time & planning, Weather & sky, Space, News (with Newsreels inside),
+  Live data, Claude, Diary, Music, Audio visualisers, Camera, Ambient and Panel tools.
 - The rest of the menu: Brightness, Pause, Upside Down (for a panel mounted the other way up),
   HUD Mode, HUD Lyrics, Clear Alert, Allow Other Devices, Require Key on This Mac, New API Key…,
   Settings…, API Reference, Open at Login and Show Data Folder.
@@ -131,7 +132,9 @@ keys). Logs go to `~/Library/Logs/Marquee/marquee.log`.
   Cloudflare, Anthropic and others, list in `status.txt`).
 - **Rain** (`rain`): will it rain in the next two hours, in 15-minute steps, and the next 12.
 - **Space**: `iss` (the space station's ground track, height, speed and distance from you),
-  `launches` (rocket launches with a live countdown), `orrery` (the planets now, from above)
+  `launches` (rocket launches with a live countdown), `orrery` (the planets now, from above),
+  `voyager` (both Voyagers now: distance, speed, signal time, and a road out past the
+  heliopause), `voyagertour` (the grand tour replayed from 1977, each encounter captioned)
   and `daynight` (the day/night terminator on a world map, with the world-clock cities).
 - **Exchange rates** (`fx`): currencies against your base with the day's move and 30 days.
 - **Settings** (menu → **Settings…**): one page for your location, cities, feeds, coins, dates,
