@@ -108,6 +108,7 @@ brightness and other display settings across restarts. `GET /v1/programs` lists 
 | `rain` | Will it rain? A verdict large (dry for two hours, rain from 14:30, rain until 15:15), rain in 15-minute steps for the next two hours, and the next 12 hours |
 | `status` | Are the services you rely on up? Each status page's state in green, amber or vermilion, and the incidents for anything degraded. List in `status.txt` |
 | `fx` | Exchange rates: up to six currencies priced in your base (GBP by default) with the day's move and the last 30 days. Currencies in `fx.txt` |
+| `actions` | GitHub Actions minutes for the account signed in to the GitHub CLI (`gh`): what this month will actually be billed and its list price, the private repositories' free minutes (2,000 on Free, 3,000 on Pro; macOS counts x10, Windows x2) as a fuel bar with a pace mark for the month, minutes a day, and the repositories that used them. Says so when the free minutes are used up and GitHub has paused private builds. Needs `gh auth refresh -s user` once, so the token can read billing |
 | `trains` | A National Rail station board: the next departures and arrivals with platform and running (green on time, amber late, vermilion cancelled) and the reason for a delay. Needs a free Rail Data Marketplace key |
 | `air` | Air quality: the European AQI, PM2.5, PM10, NO2 and ozone against WHO guideline levels, the next 48 hours, and pollen in Europe. Poor air is in vermilion |
 | `countdown` | Days until the next date in `countdown.txt` (hours, minutes and seconds on the day), and the ones after it |

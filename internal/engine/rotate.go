@@ -30,7 +30,7 @@ var Rotations = []Rotation{
 		"A bit of everything: every section but the camera, sound and music, never two alike in a row"},
 	{"home", []string{"weather", "rain", "radar", "rivers", "air", "sun", "agile", "grid", "trains", "flights", "calendar", "countdown", "bigclock", "wordclock", "naturediary"},
 		"Round the house: weather, rain radar, electricity prices, trains, rivers, the calendar"},
-	{"work", []string{"repos", "exploits", "status", "netwatch", "claude", "claudelimits", "claudelive", "dashboard", "widgets", "headlines", "worldclock", "progress"},
+	{"work", []string{"repos", "actions", "exploits", "status", "netwatch", "claude", "claudelimits", "claudelive", "dashboard", "widgets", "headlines", "worldclock", "progress"},
 		"Working day: repositories, exploited vulnerabilities, service status, Claude, headlines"},
 	{"space", []string{"@space", "moon", "aurora", "daynight"},
 		"Out there: the Voyagers, deep space dishes, the Sun, asteroids, the whole Earth, launches"},

@@ -121,7 +121,7 @@ func reservedName(n string) bool {
 	case "board", "draw", "news", "push", "showcase", "nowplaying", "karaoke", "hud", "dashboard", "interference",
 		"bigclock", "worldclock", "flipclock", "nixieclock", "dialclock", "swarmclock", "headlines", "weather", "ascii", "newsreel",
 		"flights", "quakes", "onthisday", "moon", "countdown", "markets", "calendar", "air", "wordclock", "trains", "sun", "grid", "aurora", "warroom",
-		"claude", "claudelive", "widgets", "claudehive", "claudecity", "claudeflow", "claudeclock", "claudeorbit", "claudeburst", "claudemeter", "claudelimits", "claudediary", "diary", "commonplace", "naturediary", "newsdiary", "progress", "pomodoro", "daynight", "orrery", "dsn", "asteroids", "sunwatch", "earth", "radar", "rivers", "agile", "exploits", "wikilive", "repos", "voyager", "voyagertour", "netwatch", "iss", "launches", "rain", "status", "fx":
+		"claude", "claudelive", "widgets", "claudehive", "claudecity", "claudeflow", "claudeclock", "claudeorbit", "claudeburst", "claudemeter", "claudelimits", "actions", "claudediary", "diary", "commonplace", "naturediary", "newsdiary", "progress", "pomodoro", "daynight", "orrery", "dsn", "asteroids", "sunwatch", "earth", "radar", "rivers", "agile", "exploits", "wikilive", "repos", "voyager", "voyagertour", "netwatch", "iss", "launches", "rain", "status", "fx":
 		return true
 	}
 	return isRotation(n) || strings.HasPrefix(n, "media:") || strings.HasPrefix(n, "newsreel:")
