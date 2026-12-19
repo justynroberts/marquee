@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- A **Rotate** section: shuffled sets of screens (`rotate:everything`, `home`, `work`, `space`,
+  `news`, `clocks`, `calm`, `claude`) with a fade between, each screen once before any repeats and
+  sections kept apart. Your own sets go in `rotate.txt`. `/v1/state` gains `showing`.
+- Ten new screens: `dsn` (NASA's Deep Space Network now), `asteroids` (close approaches),
+  `sunwatch` (the Sun, solar wind and flares), `earth` (EPIC's photographs), `radar` (rain radar),
+  `rivers` (levels and flood warnings, England), `agile` (Octopus Agile prices), `exploits` (CISA's
+  known exploited vulnerabilities), `wikilive` (live Wikipedia edits) and `repos` (GitHub). New
+  settings: `agile.txt` and `github.txt`.
 - Two Voyager screens in a new **Space** section: `voyager` (both probes now: distance counting
   up, speed, signal time, a logarithmic road past the planets and the heliopause, and rotating
   facts) and `voyagertour` (the grand tour replayed from 1977, slowing at each encounter),

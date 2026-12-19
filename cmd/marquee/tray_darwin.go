@@ -84,7 +84,7 @@ func trayReady(a *App, listenErr error) {
 		if !ok {
 			continue
 		}
-		it := parent.AddSubMenuItemCheckbox(strings.TrimPrefix(p.Name, "newsreel:"), p.Description, false)
+		it := parent.AddSubMenuItemCheckbox(strings.TrimPrefix(strings.TrimPrefix(p.Name, "newsreel:"), "rotate:"), p.Description, false)
 		progs = append(progs, progItem{p.Name, it})
 		go func(name string, it *systray.MenuItem) {
 			for range it.ClickedCh {

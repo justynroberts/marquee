@@ -42,6 +42,9 @@ func mqPreviewTitle() *C.char {
 	}
 	st := hoverApp.E.Status()
 	s := st.Program
+	if st.Showing != "" {
+		s += "   ·   " + st.Showing
+	}
 	if st.Overlay != "" {
 		s += " · " + st.Overlay
 	}

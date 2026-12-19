@@ -43,10 +43,74 @@ var (
 func settingsList() []Setting {
 	return []Setting{
 		{
+			ID: "rotate", Title: "Rotate", File: "rotate.txt", Kind: "lines",
+			Help:     "Your own sets of screens to rotate, one per line: Name = screens, separated by commas. @ and a section name adds the whole section: @clocks, @time, @weather, @space, @news, @live, @claude, @diary, @scene. seconds = 45 sets how long each screen stays.",
+			Example:  "seconds = 45\nMorning = weather, radar, trains, @news\nEvening = @space, @diary, nixieclock",
+			Programs: []string{"rotate:everything"},
+			check: func(e *Engine, v string) (string, error) {
+				sets, secs, err := ParseRotations(v)
+				if err != nil {
+					return "", err
+				}
+				var got []string
+				for _, r := range sets {
+					items, unknown := e.rotateItems(r)
+					if len(unknown) > 0 {
+						return "", fmt.Errorf("%s: no screen or section called %s", r.Name, strings.Join(unknown, ", "))
+					}
+					got = append(got, fmt.Sprintf("%s%s, %d screens", rotatePrefix, r.Name, len(items)))
+				}
+				if secs == 0 {
+					secs = rotateSeconds
+				}
+				return strings.TrimPrefix(strings.Join(got, "; ")+fmt.Sprintf("; %.0f seconds each", secs), "; "), nil
+			},
+			now: func(e *Engine) string { return "the built-in sets, 45 seconds a screen" },
+		},
+		{
+			ID: "github", Title: "GitHub repositories", File: "github.txt", Kind: "lines",
+			Help:     "Up to eight, one per line: owner/repo, or an owner for all their public repositories. No key needed.",
+			Example:  "octocat\ngolang/go",
+			Programs: []string{"repos"},
+			check: func(e *Engine, v string) (string, error) {
+				names, bad := dashboard.ParseRepos(v)
+				if len(bad) > 0 {
+					return "", fmt.Errorf("not an owner or owner/repo: %s", strings.Join(bad, ", "))
+				}
+				if len(names) == 0 {
+					return "", errors.New("no repositories")
+				}
+				r, err := feeds.FetchRepos(names, 7)
+				if err != nil {
+					return "", err
+				}
+				return fmt.Sprintf("%d repositories, latest push to %s", len(r.List), r.List[0].Name), nil
+			},
+			now: func(e *Engine) string { return strings.Join(dashboard.DefaultRepos, ", ") },
+		},
+		{
+			ID: "agile", Title: "Electricity region", File: "agile.txt", Kind: "line",
+			Help:     "The region letter for Octopus Agile prices: A Eastern, B East Midlands, C London, D Merseyside and North Wales, E West Midlands, F North East, G North West, H Southern, J South East, K South Wales, L South West, M Yorkshire, N South Scotland, P North Scotland. Leave empty to follow your location.",
+			Example:  "C",
+			Programs: []string{"agile"},
+			check: func(e *Engine, v string) (string, error) {
+				v = strings.ToUpper(v)
+				if _, ok := feeds.AgileRegions[v]; !ok {
+					return "", errors.New("a region is one letter, A to P (there is no I or O)")
+				}
+				a, err := feeds.FetchAgile(v)
+				if err != nil {
+					return "", err
+				}
+				return fmt.Sprintf("%s, %d prices", feeds.AgileRegions[a.Region], len(a.Slots)), nil
+			},
+			now: func(e *Engine) string { return "from your location" },
+		},
+		{
 			ID: "location", Title: "Location", File: "weather.txt", Kind: "line",
-			Help:     "Where the weather, rain, air quality, flights, sun, ISS, day and night, and grid screens are for: a UK postcode or a place name. Leave empty to use this Mac's location.",
+			Help:     "Where the weather, rain, air quality, flights, sun, ISS, day and night, grid, rain radar, rivers and electricity price screens are for: a UK postcode or a place name. Leave empty to use this Mac's location.",
 			Example:  "SW1A 1AA",
-			Programs: []string{"weather", "rain", "air", "flights", "sun", "iss", "daynight", "grid"},
+			Programs: []string{"weather", "rain", "air", "flights", "sun", "iss", "daynight", "grid", "radar", "rivers", "agile"},
 			check: func(e *Engine, v string) (string, error) {
 				p, err := feeds.Geocode(v)
 				if err != nil {

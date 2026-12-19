@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -139,9 +140,13 @@ func TestToolsFrames(t *testing.T) {
 
 	nw := NewNetWatch()
 	nw.gateway = func() string { return "192.168.1.1" }
-	calls := 0
+	var mu sync.Mutex // probes run at once
+	count := 0
 	nw.probe = func(kind, addr string) (time.Duration, error) {
-		calls++
+		mu.Lock()
+		count++
+		calls := count
+		mu.Unlock()
 		switch kind {
 		case "gw":
 			return time.Duration(2+calls%3) * time.Millisecond, nil

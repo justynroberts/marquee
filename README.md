@@ -122,6 +122,8 @@ keys). Logs go to `~/Library/Logs/Marquee/marquee.log`.
   and `claudeflow` (today's output as a river by project); and large ones: `claudeclock` (the
   spark as a 24-hour clock), `claudeorbit` (sessions as planets), `claudeburst` (a firework per
   reply) `claudemeter` (three big gauges) `claudelimits` (how much of your Pro or Max plan is left) and `claudediary` (a quill writes Claude's diary on an old page, then the ink soaks away). `diary` is the same page as a day book of weather, headlines, history, daylight, the moon and quotations, and `commonplace`, `naturediary` and `newsdiary` are narrower books on the same page.
+- **Rotate** (`rotate:everything`, `rotate:space`, `rotate:calm`, …): sets of screens in a shuffled
+  order with a fade between, so the panel keeps changing. Make your own sets in `rotate.txt`.
 - **Widgets** (`widgets`): a board of readings anything can post (`POST /v1/widgets`), and an
   ntfy relay so cloud tools such as Grok Bot can post too.
 - **Live Claude** (`claudelive`): what each Claude Code session is doing this moment, from a
@@ -136,6 +138,13 @@ keys). Logs go to `~/Library/Logs/Marquee/marquee.log`.
   `voyager` (both Voyagers now: distance, speed, signal time, and a road out past the
   heliopause), `voyagertour` (the grand tour replayed from 1977, each encounter captioned)
   and `daynight` (the day/night terminator on a world map, with the world-clock cities).
+- **Deep space**: `dsn` (which spacecraft NASA's dishes are talking to now), `asteroids` (the next
+  to pass Earth, with a countdown), `sunwatch` (the Sun now, solar wind and flares) and `earth`
+  (the whole planet turning, from a million miles away).
+- **Around you**: `radar` (rain radar and how far off the nearest rain is), `rivers` (levels and
+  flood warnings, England) and `agile` (half-hourly electricity prices and the cheapest hours).
+- **Online**: `repos` (GitHub repositories and their builds), `exploits` (software holes under
+  attack, from CISA) and `wikilive` (Wikipedia being edited, live).
 - **Exchange rates** (`fx`): currencies against your base with the day's move and 30 days.
 - **Settings** (menu → **Settings…**): one page for your location, cities, feeds, coins, dates,
   station and keys, each checked as you save it.

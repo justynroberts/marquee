@@ -435,7 +435,7 @@ func mcpTools() []mcpTool {
 		},
 		{
 			Name: "set_playlist", Title: "Create or replace a playlist",
-			Description: "Create or replace a custom playlist, then play it by name. Items are program names: scenes (matrix, fire, plasma, clock, ...), board (one pass of the message board), news (one pass of the headline ticker), nowplaying, dashboard, interference, bigclock, worldclock, flipclock, nixieclock, dialclock, swarmclock, headlines, newsreel (or newsreel:bbc, newsreel:sky, newsreel:hn, ...), flights, quakes, onthisday, moon, countdown, wordclock, calendar, markets, air, trains, sun, grid, aurora, warroom, claude, claudehive, claudecity, claudeflow, claudelive, widgets, claudeclock, claudeorbit, claudeburst, claudemeter, claudelimits, claudediary, diary, commonplace, naturediary, newsdiary, progress, pomodoro, daynight, orrery, voyager, voyagertour, netwatch, iss, launches, rain, status, fx, weather, ascii, or media:FILE. Each non-board item plays for `seconds`.",
+			Description: "Create or replace a custom playlist, then play it by name. Items are program names: scenes (matrix, fire, plasma, clock, ...), board (one pass of the message board), news (one pass of the headline ticker), nowplaying, dashboard, interference, bigclock, worldclock, flipclock, nixieclock, dialclock, swarmclock, headlines, newsreel (or newsreel:bbc, newsreel:sky, newsreel:hn, ...), flights, quakes, onthisday, moon, countdown, wordclock, calendar, markets, air, trains, sun, grid, aurora, warroom, claude, claudehive, claudecity, claudeflow, claudelive, widgets, claudeclock, claudeorbit, claudeburst, claudemeter, claudelimits, claudediary, diary, commonplace, naturediary, newsdiary, progress, pomodoro, daynight, orrery, dsn, asteroids, sunwatch, earth, radar, rivers, agile, exploits, wikilive, repos, voyager, voyagertour, netwatch, iss, launches, rain, status, fx, weather, ascii, or media:FILE. Each non-board item plays for `seconds`.",
 			InputSchema: schema(map[string]any{
 				"name":    prop("string", "Lowercase name: letters, digits, - and _ (not a built-in program name)."),
 				"items":   map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Program names in order.", "minItems": 1, "maxItems": 100},
@@ -492,7 +492,7 @@ func mcpTools() []mcpTool {
 			Name: "set_setting", Title: "Change a screen setting",
 			Description: "Check and save one setting by id (from list_settings). The value is checked first (a place is looked up, a feed fetched, a time zone parsed) and refused with the reason if wrong; the reply says what was understood. An empty value restores the default. Multi-line settings take newline-separated lines.",
 			InputSchema: schema(map[string]any{
-				"id":    prop("string", "Setting id: location, worldclock, newsreel, news, markets, countdown, calendar, trains, railkey, status, fx, focus, relay, grid."),
+				"id":    prop("string", "Setting id: location, worldclock, newsreel, news, markets, countdown, calendar, trains, railkey, status, fx, focus, relay, grid, agile, github, rotate."),
 				"value": prop("string", "The new value; empty for the default."),
 			}, "id", "value"),
 			run: func(raw json.RawMessage) ([]any, error) {

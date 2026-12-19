@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/justynroberts/marquee/internal/dashboard"
@@ -88,6 +89,7 @@ type State struct {
 // Status is a snapshot for the API.
 type Status struct {
 	State
+	Showing   string  `json:"showing,omitempty"` // the screen a rotation has up now
 	Overlay   string  `json:"overlay,omitempty"`
 	FPS       float64 `json:"fps"`
 	Panel     string  `json:"panel"` // connected | disconnected | disabled
@@ -163,6 +165,7 @@ type Engine struct {
 
 	custom   map[string]Playlist // playlists.json
 	newsOnce sync.Once
+	showing  atomic.Value // string: the screen a rotation has up
 	newsMu   sync.Mutex
 	news     []feeds.Headline // the latest fetch, for the headlines wall
 	newsAt   time.Time
@@ -263,6 +266,16 @@ func (e *Engine) Programs() []ProgramInfo {
 		ProgramInfo{Name: "pomodoro", Group: "scene", Description: "A focus (pomodoro) timer: work and break sessions with a countdown (lengths in focus.txt)"},
 		ProgramInfo{Name: "daynight", Group: "scene", Description: "The world in day and night: the terminator and twilight on a map, with your place and the world-clock cities"},
 		ProgramInfo{Name: "orrery", Group: "scene", Description: "The solar system now, seen from above: where each planet is, how far from Earth, and which are in the evening sky"},
+		ProgramInfo{Name: "dsn", Group: "space", Description: "NASA's Deep Space Network now: the dishes at Goldstone, Madrid and Canberra, which spacecraft each is working, and the signals going both ways"},
+		ProgramInfo{Name: "asteroids", Group: "space", Description: "Asteroids about to pass Earth: how close in Moon distances, how big and how fast, with a countdown to the next, from JPL"},
+		ProgramInfo{Name: "sunwatch", Group: "space", Description: "The Sun now in four kinds of light from NASA's SDO, with the solar wind, its magnetic field, X-rays and the week's biggest flare"},
+		ProgramInfo{Name: "earth", Group: "space", Description: "The whole sunlit Earth photographed from a million miles away by NASA's EPIC camera, turning through the latest day's pictures"},
+		ProgramInfo{Name: "radar", Group: "weather", Description: "Rain radar around you for the last hour, over a coastline, and how far off the nearest rain is (place in weather.txt)"},
+		ProgramInfo{Name: "rivers", Group: "weather", Description: "River levels near you against their usual range, the day's trend, and flood warnings from the Environment Agency (England)"},
+		ProgramInfo{Name: "agile", Group: "live", Description: "Electricity prices each half hour on Octopus Agile, now and as far ahead as published, with the cheapest hour and three hours (region in agile.txt)"},
+		ProgramInfo{Name: "exploits", Group: "live", Description: "Software holes known to be under attack, from CISA's catalogue: the newest, how many a week, and which ransomware uses"},
+		ProgramInfo{Name: "wikilive", Group: "live", Description: "Every edit people make to Wikipedia as it happens, each a ripple as big as the change"},
+		ProgramInfo{Name: "repos", Group: "live", Description: "GitHub repositories: the last push, whether the build passed, open issues, stars and a fortnight of activity (names in github.txt)"},
 		ProgramInfo{Name: "voyager", Group: "space", Description: "Voyager 1 and 2 now: how far from the Sun and from us, how long their signal takes, and both on a road out past the planets into interstellar space"},
 		ProgramInfo{Name: "voyagertour", Group: "space", Description: "The grand tour replayed from 1977 to today: both Voyagers leaving Earth, swinging round the giant planets and out past the heliopause, every encounter captioned"},
 		ProgramInfo{Name: "netwatch", Group: "scene", Description: "Internet health: latency and loss to your router, Cloudflare and Google DNS, and DNS lookup time"},
@@ -295,12 +308,17 @@ func (e *Engine) Programs() []ProgramInfo {
 	for _, m := range e.Media() {
 		out = append(out, ProgramInfo{Name: "media:" + m, Group: "media", Description: m})
 	}
+	rs, _ := e.rotations()
+	for _, r := range rs {
+		out = append(out, ProgramInfo{Name: rotatePrefix + r.Name, Group: "rotate", Description: r.Description})
+	}
 	return arrange(out)
 }
 
 // Groups are the menu sections, in the order the menu bar and the remote show them.
 var Groups = []GroupInfo{
 	{"playlist", "Playlists"},
+	{"rotate", "Rotate"},
 	{"clocks", "Clocks"},
 	{"time", "Time & planning"},
 	{"weather", "Weather & sky"},
@@ -362,8 +380,8 @@ func arrange(in []ProgramInfo) []ProgramInfo {
 		if ga != gb {
 			return ga < gb
 		}
-		if out[a].Group == "playlist" {
-			return false // keep built-ins, then custom, then the showcase
+		if out[a].Group == "playlist" || out[a].Group == "rotate" {
+			return false // keep their own order
 		}
 		return out[a].Name < out[b].Name
 	})
@@ -480,6 +498,27 @@ func (e *Engine) makeScene(name string, seconds float64) (Program, error) {
 	case "daynight":
 		zpath := filepath.Join(e.paths.Dir, "world-clock.txt")
 		return &fullRes{name: name, v: dashboard.NewDayNight(e.weatherPlace, func() []dashboard.Zone { return dashboard.LoadZones(zpath) }), seconds: seconds}, nil
+	case "dsn":
+		return &fullRes{name: name, v: dashboard.NewDSN(), seconds: seconds}, nil
+	case "asteroids":
+		return &fullRes{name: name, v: dashboard.NewAsteroids(), seconds: seconds}, nil
+	case "sunwatch":
+		return &fullRes{name: name, v: dashboard.NewSunWatch(), seconds: seconds}, nil
+	case "earth":
+		return &fullRes{name: name, v: dashboard.NewEarthPhoto(), seconds: seconds}, nil
+	case "radar":
+		return &fullRes{name: name, v: dashboard.NewRadar(e.weatherPlace), seconds: seconds}, nil
+	case "rivers":
+		return &fullRes{name: name, v: dashboard.NewRiverLevels(e.weatherPlace), seconds: seconds}, nil
+	case "agile":
+		return &fullRes{name: name, v: dashboard.NewAgile(e.agileRegion), seconds: seconds}, nil
+	case "exploits":
+		return &fullRes{name: name, v: dashboard.NewExploits(), seconds: seconds}, nil
+	case "wikilive":
+		return &fullRes{name: name, v: dashboard.NewWikiLive(), seconds: seconds}, nil
+	case "repos":
+		path := filepath.Join(e.paths.Dir, "github.txt")
+		return &fullRes{name: name, v: dashboard.NewRepoWatch(func() []string { return dashboard.LoadRepos(path) }), seconds: seconds}, nil
 	case "voyager":
 		return &fullRes{name: name, v: dashboard.NewVoyager(), seconds: seconds}, nil
 	case "voyagertour":
@@ -566,6 +605,13 @@ func (e *Engine) Make(name string) (Program, error) {
 	}
 	if name == "showcase" {
 		return &showcaseProgram{e: e}, nil
+	}
+	if isRotation(name) {
+		r, per, ok := e.rotation(name)
+		if !ok {
+			return nil, fmt.Errorf("%w %q", ErrUnknownProgram, name)
+		}
+		return &rotateProgram{e: e, name: name, set: r, per: per}, nil
 	}
 	if items, ok := Playlists[name]; ok {
 		return &playlistProgram{name: name, items: items, per: e.opts.SceneSeconds, e: e}, nil
@@ -699,6 +745,9 @@ func (e *Engine) Status() Status {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	s := Status{State: e.state, FPS: round1(e.fps), Panel: e.panelMode, Error: e.errText, Timing: e.timing}
+	if n, ok := e.showing.Load().(string); ok && isRotation(s.Program) {
+		s.Showing = n
+	}
 	if e.overlay != nil {
 		s.Overlay = e.overlay.Name()
 	}

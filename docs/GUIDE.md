@@ -5,6 +5,7 @@ the message board markup see [BOARD.md](BOARD.md).
 
 - [Programs](#programs)
 - [Playlists](#playlists)
+- [Rotate](#rotate)
 - [Showcase](#showcase)
 - [Now Playing and karaoke](#now-playing-and-karaoke)
 - [HUD mode](#hud-mode)
@@ -84,6 +85,16 @@ brightness and other display settings across restarts. `GET /v1/programs` lists 
 | `netwatch` | Internet health, measured every two seconds: connect time and loss to your router, Cloudflare (1.1.1.1) and Google (8.8.8.8), and DNS lookup time, with five minutes of history and ONLINE, SLOW or DOWN large |
 | `daynight` | The world in day and night: the terminator and twilight bands on a map, where the sun and moon are overhead, your place, and the world-clock cities with their local times |
 | `orrery` | The solar system now from above (distances compressed so all eight planets fit), each planet's distance from Earth in AU and light-minutes, and which are in the evening or morning sky |
+| `dsn` | NASA's Deep Space Network now: the dishes at Goldstone, Madrid and Canberra tipped to where they point, the spacecraft each is working, data rate and distance, with dots for signals going out (amber) and coming in (green). Voyagers are in amber |
+| `asteroids` | Asteroids about to pass within 20 Moon distances: the next with a live countdown, its distance, speed and size, all of them plotted out from Earth, and the seven after it |
+| `sunwatch` | The Sun now in four kinds of light, the solar wind, whether its magnetic field points the way that brings aurora, X-rays for six hours, and the week's biggest flare |
+| `earth` | The whole sunlit Earth photographed from about a million miles away: the latest day's pictures in turn, so the planet rotates. The newest are usually a day or two old |
+| `radar` | Rain radar for about the last hour, moving over a coastline centred on you, and how far off the nearest rain is and in which direction |
+| `rivers` | The five nearest river gauges against their usual range, with the trend, and flood warnings within 40 km and across England. England only |
+| `agile` | Octopus Agile electricity prices each half hour, now and as far ahead as published, with the cheapest hour and three hours. Region in `agile.txt` |
+| `exploits` | Software holes known to be under attack: the newest with vendor, flaw and CVE, how many were added in 30 days and each week, and which ransomware uses |
+| `wikilive` | Every edit people make to Wikipedia as it happens: a ripple as big as the change, green for text added, violet for cut, amber for a new article |
+| `repos` | GitHub repositories by latest push: build state, open issues and pull requests, stars, and the owner's public activity over a fortnight. List in `github.txt` |
 | `voyager` | Voyager 1 and 2 now, from JPL's ephemeris: distance from the Sun counting up by the second, speed, how long a signal from Earth takes (Voyager 1 is now more than a light-day away), and both on a logarithmic road out past the planets, the heliosheath and into interstellar space, with the year of each encounter. A fact about the mission changes every ten seconds |
 | `voyagertour` | The grand tour replayed in about a minute, seen from above the Sun: both probes leaving Earth in 1977, swinging round Jupiter, Saturn, Uranus and Neptune and heading out past the heliopause, slowing at each encounter with a caption, then holding on today |
 | `moon` | Tonight's moon drawn to its phase, illumination and age, the next full and new moons, and the next 30 nights |
@@ -173,6 +184,40 @@ marquee play desk
 
 Custom playlists are saved in `playlists.json` and appear in the menu under **Play → Playlists**
 after the next launch. Delete one with `DELETE /v1/playlists/NAME`.
+
+## Rotate
+
+A rotation keeps the panel varied: it plays a set of screens in a shuffled order, each once before
+any comes round again, never two from the same menu section in a row while there is a choice, with
+a short fade between. Play one from the **Rotate** section of the menu or the remote, or by name
+(`rotate:space`); plain `rotate` is `rotate:everything`.
+
+| Name | |
+|---|---|
+| `rotate:everything` | Every section but the camera, sound, music and panel tools |
+| `rotate:home` | Weather, rain radar, rivers, electricity prices, trains, calendar, countdown |
+| `rotate:work` | Repositories, exploited vulnerabilities, service status, Claude, headlines |
+| `rotate:space` | The Space section with the moon, aurora and day and night |
+| `rotate:news` | The News section, live Wikipedia, quakes, markets |
+| `rotate:clocks` | Every clock |
+| `rotate:calm` | Slow and quiet: the Earth, the moon, diaries, gentle scenes |
+| `rotate:claude` | The Claude section and diary |
+
+Make your own in **Settings…** or `rotate.txt`. `@` and a section's name adds all of it, including
+screens added to it later; `seconds` is how long each screen stays, in every rotation:
+
+```
+# rotate.txt
+seconds = 45
+Morning = weather, radar, trains, @news
+Evening = @space, @diary, nixieclock
+```
+
+The sections are `@clocks`, `@time`, `@weather`, `@space`, `@news`, `@newsreel`, `@live`,
+`@claude`, `@diary`, `@scene`, `@music`, `@audio`, `@camera`, `@panel` and `@media`. A set with the name of a built-in one replaces
+it. New sets work at once, and join the menu after the next launch. `trains` without a key, empty
+`widgets` and `pomodoro` are left out unless you name them in a set of your own. A rotation can go
+in the schedule, but not in a playlist.
 
 ## Showcase
 
@@ -393,6 +438,29 @@ or `gb` for the whole country, in `grid.txt` to choose. `aurora` reads
 [AuroraWatch UK](https://aurorawatch.lancs.ac.uk) and NOAA's
 [Kp forecast](https://www.swpc.noaa.gov) every ten minutes. `sun` is worked out on the Mac.
 
+`dsn` reads NASA's [DSN Now](https://eyes.nasa.gov/apps/dsn-now/) every 15 seconds, `asteroids`
+JPL's [close approach data](https://cneos.jpl.nasa.gov/ca/) every three hours, `sunwatch` pictures
+from [SDO](https://sdo.gsfc.nasa.gov) and readings from [NOAA](https://www.swpc.noaa.gov), and
+`earth` the [EPIC](https://epic.gsfc.nasa.gov) camera. An asteroid's size is nearly always
+estimated from its brightness, so it says "about". None needs a key or sends anything about you.
+
+`radar` uses [RainViewer](https://www.rainviewer.com) map tiles around the weather place, and
+`rivers` the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference)
+given its coordinates. If flood warnings can't be read the screen says so; don't rely on it for
+safety. The coastline is [Natural Earth](https://www.naturalearthdata.com)'s.
+
+`agile` uses Octopus Energy's public prices (no account or key). The region follows your postcode
+district; put a region letter such as `C` (London) in `agile.txt` to choose. Tomorrow's prices
+appear at about 4 pm.
+
+`exploits` reads [CISA's catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+every three hours. `wikilive` holds Wikimedia's live feed open only while it is showing; that is
+roughly 165 MB an hour, so think twice on a phone's connection.
+
+`repos` shows Marquee's own repository until you list up to eight in `github.txt`, one per line: an
+`owner/repo`, or an owner for all their public ones. It uses GitHub without a key, so public
+repositories only, every 20 minutes.
+
 `status` watches GitHub, Cloudflare, Anthropic, OpenAI, Atlassian and Vercel until you list
 services in `status.txt`, one per line: a preset name, or `Name = https://status.example.com`
 for any site run on Atlassian Statuspage. It checks every two minutes.
@@ -612,6 +680,9 @@ Folder**). The info screens' files can all be set from **Settings…** instead. 
 | `schedule.txt` | The daily schedule. Yours to edit |
 | `news-sources.txt` | News ticker and headlines sources. Yours to create |
 | `grid.txt` | Postcode district (or `gb`) for `grid`. Yours to create |
+| `agile.txt` | Region letter for `agile`. Yours to create |
+| `github.txt` | Repositories for `repos`. Yours to create |
+| `rotate.txt` | Your rotations and seconds a screen. Yours to create |
 | `trains.txt` | Station code for `trains`. Yours to create |
 | `rail-key` | Rail Data Marketplace key for `trains` (mode 0600), saved from Settings |
 | `markets.txt` | Coins and currency for `markets`. Yours to create |

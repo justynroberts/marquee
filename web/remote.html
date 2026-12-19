@@ -219,7 +219,7 @@ function renderPrograms() {
     box.append(g);
     for (const p of items) {
       const btn = document.createElement("button");
-      btn.textContent = p.name.replace(/^(media|newsreel):/, "");
+      btn.textContent = p.name.replace(/^(media|newsreel|rotate):/, "");
       btn.title = p.description || p.name;
       btn.setAttribute("aria-pressed", String(state.program === p.name));
       btn.onclick = async () => {

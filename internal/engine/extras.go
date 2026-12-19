@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/justynroberts/marquee/internal/board"
+	"github.com/justynroberts/marquee/internal/dashboard"
 	"github.com/justynroberts/marquee/internal/feeds"
 	"github.com/justynroberts/marquee/internal/location"
 )
@@ -120,10 +121,10 @@ func reservedName(n string) bool {
 	case "board", "draw", "news", "push", "showcase", "nowplaying", "karaoke", "hud", "dashboard", "interference",
 		"bigclock", "worldclock", "flipclock", "nixieclock", "dialclock", "swarmclock", "headlines", "weather", "ascii", "newsreel",
 		"flights", "quakes", "onthisday", "moon", "countdown", "markets", "calendar", "air", "wordclock", "trains", "sun", "grid", "aurora", "warroom",
-		"claude", "claudelive", "widgets", "claudehive", "claudecity", "claudeflow", "claudeclock", "claudeorbit", "claudeburst", "claudemeter", "claudelimits", "claudediary", "diary", "commonplace", "naturediary", "newsdiary", "progress", "pomodoro", "daynight", "orrery", "voyager", "voyagertour", "netwatch", "iss", "launches", "rain", "status", "fx":
+		"claude", "claudelive", "widgets", "claudehive", "claudecity", "claudeflow", "claudeclock", "claudeorbit", "claudeburst", "claudemeter", "claudelimits", "claudediary", "diary", "commonplace", "naturediary", "newsdiary", "progress", "pomodoro", "daynight", "orrery", "dsn", "asteroids", "sunwatch", "earth", "radar", "rivers", "agile", "exploits", "wikilive", "repos", "voyager", "voyagertour", "netwatch", "iss", "launches", "rain", "status", "fx":
 		return true
 	}
-	return strings.HasPrefix(n, "media:") || strings.HasPrefix(n, "newsreel:")
+	return isRotation(n) || strings.HasPrefix(n, "media:") || strings.HasPrefix(n, "newsreel:")
 }
 
 // makeItem builds one playlist entry: board and news run one pass, everything else runs for
@@ -146,6 +147,9 @@ func (e *Engine) makeItem(item string, per float64) (Program, error) {
 	}
 	if _, ok := Playlists[item]; ok || item == "showcase" {
 		return nil, fmt.Errorf("playlists cannot contain playlists")
+	}
+	if isRotation(item) {
+		return nil, fmt.Errorf("playlists cannot contain rotations")
 	}
 	if _, ok := e.customPlaylist(item); ok {
 		return nil, fmt.Errorf("playlists cannot contain playlists")
@@ -361,6 +365,14 @@ func (e *Engine) trainStation() string {
 
 // TrainTokenFile holds the Rail Data Marketplace consumer key for train times (mode 0600).
 func (e *Engine) TrainTokenFile() string { return filepath.Join(e.paths.Dir, "rail-key") }
+
+// agileRegion is agile.txt's region letter, else the postcode district the grid screen uses.
+func (e *Engine) agileRegion() string {
+	if r := dashboard.LoadAgile(filepath.Join(e.paths.Dir, "agile.txt")); r != "" {
+		return r
+	}
+	return e.gridOutcode()
+}
 
 func (e *Engine) trainToken() string {
 	b, _ := os.ReadFile(e.TrainTokenFile())
