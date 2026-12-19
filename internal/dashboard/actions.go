@@ -64,10 +64,10 @@ func actionsState(u *feeds.ActionsUsage) (string, bool) {
 	case u.Net >= 0.005:
 		return "BEING BILLED", true
 	case u.Over():
-		return "FREE MINUTES USED · BUILDS PAUSED", true
+		return "FREE MINUTES USED, BUILDS PAUSED", true
 	case u.Included > 0 && u.Left() <= u.Included*0.05:
 		// GitHub's report lags the runners, so builds can stop before this reaches zero
-		return commas(int64(math.Ceil(u.Left()))) + " LEFT · BUILDS MAY PAUSE", true
+		return commas(int64(math.Ceil(u.Left()))) + " LEFT, BUILDS MAY PAUSE", true
 	}
 	return "", false
 }
@@ -109,7 +109,7 @@ func (a *ActionsMinutes) base(img *image.RGBA, u *feeds.ActionsUsage, got, now t
 	}
 	s = strings.ToUpper(u.Login)
 	text(img, cx-measure(fit(s, 20, 300), 20)/2, 360, fit(s, 20, 300), 20, txt2)
-	s = strings.ToUpper(u.Plan) + " PLAN · AS OF " + got.Format("15:04")
+	s = strings.ToUpper(u.Plan) + " PLAN  AS OF " + got.Format("15:04")
 	if u.Plan == "" {
 		s = "AS OF " + got.Format("15:04")
 	}
