@@ -279,6 +279,7 @@ func (e *Engine) Programs() []ProgramInfo {
 		ProgramInfo{Name: "launches", Group: "news", Description: "Rocket launches coming up worldwide, with a live countdown to the next, from Launch Library"},
 		ProgramInfo{Name: "rain", Group: "news", Description: "Will it rain? Rain for the next two hours in 15-minute steps, and the next 12 hours (place in weather.txt)"},
 		ProgramInfo{Name: "status", Group: "news", Description: "Are the services you rely on up? Status pages for GitHub, Cloudflare, Anthropic and more (list in status.txt)"},
+		ProgramInfo{Name: "actions", Group: "news", Description: "GitHub Actions minutes for the GitHub CLI's account: what this month will be billed, the private repos' free minutes against a pace mark, minutes a day and the repos that used them"},
 		ProgramInfo{Name: "fx", Group: "news", Description: "Exchange rates with the day's move and 30 days, from the ECB via Frankfurter (currencies in fx.txt)"},
 		ProgramInfo{Name: "aurora", Group: "news", Description: "Will you see the northern lights? AuroraWatch UK's alert level and NOAA's Kp forecast"},
 		ProgramInfo{Name: "trains", Group: "news", Description: "Live departures and arrivals for a station from National Rail (station in trains.txt; needs a free Rail Data Marketplace key)"},
@@ -470,6 +471,8 @@ func (e *Engine) makeScene(name string, seconds float64) (Program, error) {
 		return &fullRes{name: name, v: dashboard.NewClaudeDiary(), seconds: seconds}, nil
 	case "claudelimits":
 		return &fullRes{name: name, v: dashboard.NewClaudeLimits(), seconds: seconds}, nil
+	case "actions":
+		return &fullRes{name: name, v: dashboard.NewActionsMinutes(), seconds: seconds}, nil
 	case "claudemeter":
 		return &fullRes{name: name, v: dashboard.NewClaudeMeter(), seconds: seconds}, nil
 	case "progress":
